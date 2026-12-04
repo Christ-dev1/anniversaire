@@ -2,91 +2,120 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Joyeux Anniversaire Christ 🎂</title>
 <style>
+  :root {
+    --bg1: #1e1b4b; --bg2: #7c3aed; --bg3: #ec4899;
+    --text: #fff; --card: rgba(255,255,255,.14); --box: rgba(0,0,0,.3);
+    --accent: #7c3aed;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
-    min-height: 100vh;
     display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #1e1b4b, #7c3aed, #ec4899);
-    font-family: system-ui, sans-serif;
-    color: #fff;
-   text-align: center; overflow: hidden;
+    background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+    background-size: 200% 200%;
+    animation: bgmove 12s ease infinite;
+    font-family: system-ui, -apple-system, sans-serif;
+    color: var(--text); text-align: center; overflow: hidden;
+    padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
   }
   .card {
-    background: rgba(255,255,255,.12);
+    background: var(--card);
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-radius: 24px;
-    padding: 40px 28px;
+    padding: 36px 24px;
     max-width: 480px; width: 90%;
     box-shadow: 0 20px 60px rgba(0,0,0,.35);
-    position: relative; z-index: 2;
+    position: relative; z-index: 3;
   }
   .cake { font-size: 72px; animation: bounce 1.6s infinite; }
-  h1 { font-size: 2rem; margin: 12px 0; }
-  p { opacity: .9; line-height: 1.5; margin-bottom: 20px; }
+  h1 { font-size: 1.9rem; margin: 12px 0; }
+  p { opacity: .92; line-height: 1.55; margin-bottom: 20px; }
   #countdown { display: flex; gap: 10px; justify-content: center; margin-bottom: 24px; }
-  .box { background: rgba(0,0,0,.3); border-radius: 12px; padding: 10px 12px; min-width: 62px; }
+  .box { background: var(--box); border-radius: 12px; padding: 10px 12px; min-width: 62px; }
   .box span { display: block; font-size: 1.6rem; font-weight: 700; }
   .box small { font-size: .7rem; opacity: .8; }
+  .actions { display: flex; flex-direction: column; gap: 12px; align-items: center; }
   button {
-    background: #fff; color: #7c3aed; border: 0;
+    background: #fff; color: var(--accent); border: 0;
     padding: 14px 28px; border-radius: 999px;
     font-size: 1rem; font-weight: 700; cursor: pointer;
-    transition: transform .2s;
+    transition: transform .2s; width: 100%; max-width: 280px;
   }
+  button.alt { background: rgba(255,255,255,.2); color: #fff; }
   button:active { transform: scale(.95); }
-  #wish { margin-top: 20px; min-height: 48px; font-style: italic; }
-  canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+  #wish { margin-top: 18px; min-height: 48px; font-style: italic; }
+  .hidden { display: none; }
+  canvas { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+  .balloon {
+    position: fixed; bottom: -60px; font-size: 40px; z-index: 1;
+    animation: rise linear forwards; pointer-events: none;
+  }
+  .glow { animation: glow 1.8s ease-in-out infinite; }
   @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+  @keyframes bgmove { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @keyframes rise { to { transform: translateY(-115vh) rotate(15deg); } }
+  @keyframes glow { 0%,100% { text-shadow: 0 0 8px rgba(255,255,255,.4); } 50% { text-shadow: 0 0 26px rgba(255,255,255,.95); } }
 </style>
 </head>
 <body>
 <canvas id="confetti"></canvas>
 
 <div class="card">
-  <div class="cake">🎂</div>
-  <h1>Joyeux Anniversaire, Christ !</h1>
-  <p>Un an de plus, plus de code, plus de projets, plus de réussite. 🚀</p>
-
-  <div id="countdown">
-    <div class="box"><span id="d">0</span><small>jours</small></div>
-    <div class="box"><span id="h">0</span><small>heures</small></div>
-    <div class="box"><span id="m">0</span><small>min</small></div>
-    <div class="box"><span id="s">0</span><small>sec</small></div>
+  <!-- AVANT LE GRAND JOUR -->
+  <div id="waiting">
+    <div class="cake">🎂</div>
+    <h1>Joyeux Anniversaire, Christ !</h1>
+    <p>Le grand jour approche… Le compte à rebours est lancé ! 🚀</p>
+    <div id="countdown">
+      <div class="box"><span id="d">0</span><small>jours</small></div>
+      <div class="box"><span id="h">0</span><small>heures</small></div>
+      <div class="box"><span id="m">0</span><small>min</small></div>
+      <div class="box"><span id="s">0</span><small>sec</small></div>
+    </div>
+    <div class="actions">
+      <button id="btnWait">🎉 Faire un vœu</button>
+    </div>
+    <div id="wishWait"></div>
   </div>
 
-  <button id="btn">🎉 Faire un vœu</button>
-  <div id="wish"></div>
+  <!-- LE GRAND JOUR -->
+  <div id="party" class="hidden">
+    <div class="cake">🥳</div>
+    <h1 class="glow">C’est le grand jour !</h1>
+    <p>
+      Joyeux anniversaire <strong>Christ</strong> ! 🎂<br>
+      Merci pour tout ce que tu construis, ligne de code après ligne de code.
+      Que cette nouvelle année t’apporte de beaux projets, de grands clients,
+      beaucoup de joie et de succès. Tu le mérites ! 💜
+    </p>
+    <div class="actions">
+      <button id="btnWish">🎉 Faire un vœu</button>
+      <button id="btnConfetti" class="alt">🎊 Encore des confettis</button>
+      <button id="btnShare" class="alt">📤 Partager sur WhatsApp</button>
+    </div>
+    <div id="wish"></div>
+  </div>
 </div>
 
 <script>
   // ===== Réglages =====
-  const BIRTHDAY = new Date("2026-12-05T00:00:00"); // heure locale
+  const BIRTHDAY = new Date("2026-12-05T00:00:00"); // heure locale du visiteur
+  const TEST = new URLSearchParams(location.search).has("test"); // ajoute ?test à l’adresse pour prévisualiser
   const WISHES = [
     "Que tous tes bugs soient résolus du premier coup ! 🐞",
     "Que chaque déploiement passe sans erreur 500 ! 🚀",
     "Que KBACE devienne une référence en Afrique ! 🌍",
     "Plein de clients, de contrats et de projets passionnants ! 💼",
-    "Santé, joie et succès toute l'année ! 💜"
+    "Que ton code soit toujours propre et sans conflit de merge ! ✨",
+    "Santé, joie et succès toute l’année ! 💜"
   ];
 
-  // ===== Compte à rebours =====
   const $ = id => document.getElementById(id);
-  function tick() {
-    let diff = BIRTHDAY - new Date();
-    if (diff <= 0) {
-      document.querySelector("#countdown").innerHTML =
-        "<strong style='font-size:1.3rem'>C'est aujourd'hui ! 🥳</strong>";
-      return;
-    }
-    $("d").textContent = Math.floor(diff / 864e5);
-    $("h").textContent = Math.floor(diff % 864e5 / 36e5);
-    $("m").textContent = Math.floor(diff % 36e5 / 6e4);
-    $("s").textContent = Math.floor(diff % 6e4 / 1e3);
-  }
-  tick(); setInterval(tick, 1000);
+  const pick = () => WISHES[Math.floor(Math.random() * WISHES.length)];
 
   // ===== Confettis =====
   const canvas = $("confetti"), ctx = canvas.getContext("2d");
@@ -94,10 +123,10 @@
   function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
   resize(); addEventListener("resize", resize);
 
-  function burst() {
-    for (let i = 0; i < 150; i++) {
+  function burst(x = innerWidth / 2, y = innerHeight / 2, n = 150) {
+    for (let i = 0; i < n; i++) {
       pieces.push({
-        x: innerWidth / 2, y: innerHeight / 2,
+        x, y,
         vx: (Math.random() - .5) * 16,
         vy: Math.random() * -14 - 2,
         size: Math.random() * 8 + 4,
@@ -121,12 +150,73 @@
   }
   animate();
 
-  // ===== Bouton =====
-  $("btn").addEventListener("click", () => {
+  // ===== Ballons =====
+  const BALLOONS = ["🎈", "🎉", "🎊", "🎂", "✨"];
+  function balloon() {
+    const el = document.createElement("div");
+    el.className = "balloon";
+    el.textContent = BALLOONS[Math.floor(Math.random() * BALLOONS.length)];
+    el.style.left = Math.random() * 92 + "vw";
+    el.style.animationDuration = (6 + Math.random() * 5) + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 11500);
+  }
+
+  // ===== Le grand jour =====
+  let partyOn = false;
+  function startParty() {
+    if (partyOn) return;
+    partyOn = true;
+    $("waiting").classList.add("hidden");
+    $("party").classList.remove("hidden");
+
+    // Salve de confettis depuis plusieurs points
+    let k = 0;
+    const salvo = setInterval(() => {
+      burst(Math.random() * innerWidth, innerHeight * (.25 + Math.random() * .3), 90);
+      if (++k > 7) clearInterval(salvo);
+    }, 500);
+
+    // Ballons en continu
+    for (let i = 0; i < 8; i++) setTimeout(balloon, i * 250);
+    setInterval(balloon, 1200);
+  }
+
+  // ===== Compte à rebours =====
+  function tick() {
+    const diff = BIRTHDAY - new Date();
+    if (TEST || diff <= 0) { startParty(); return; }
+    $("d").textContent = Math.floor(diff / 864e5);
+    $("h").textContent = Math.floor(diff % 864e5 / 36e5);
+    $("m").textContent = Math.floor(diff % 36e5 / 6e4);
+    $("s").textContent = Math.floor(diff % 6e4 / 1e3);
+  }
+  tick(); setInterval(tick, 1000);
+
+  // ===== Boutons =====
+  $("btnWait").addEventListener("click", () => {
     burst();
-    $("wish").textContent = WISHES[Math.floor(Math.random() * WISHES.length)];
+    $("wishWait").style.marginTop = "18px";
+    $("wishWait").textContent = pick();
   });
-  setTimeout(burst, 500);
+  $("btnWish").addEventListener("click", () => {
+    burst();
+    $("wish").textContent = pick();
+  });
+  $("btnConfetti").addEventListener("click", () => {
+    burst(innerWidth * .25, innerHeight * .6, 100);
+    burst(innerWidth * .75, innerHeight * .6, 100);
+  });
+  $("btnShare").addEventListener("click", async () => {
+    const text = "C’est l’anniversaire de Christ aujourd’hui ! 🎂🥳 Viens lui souhaiter :";
+    const url = location.href.split("?")[0];
+    if (navigator.share) {
+      try { await navigator.share({ title: "Joyeux anniversaire Christ", text, url }); return; } catch (e) {}
+    }
+    window.open("https://wa.me/?text=" + encodeURIComponent(text + " " + url), "_blank");
+  });
+
+  setTimeout(() => burst(), 500);
 </script>
 </body>
 </html>
